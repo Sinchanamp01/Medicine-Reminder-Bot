@@ -1,0 +1,73 @@
+﻿.medicare-header {
+    background: linear-gradient(135deg, #176b87, #2196a6);
+    padding: 25px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.medicare-brand h1 {
+    color: white;
+    font-size: 28px;
+    margin: 0 0 8px;
+}
+
+.medicare-brand p {
+    color: #e0f4f7;
+    margin: 0;
+    font-size: 16px;
+}
+
+.medicare-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.medicare-nav .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    color: #176b87;
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    transition: 0.25s ease;
+}
+
+.medicare-nav .nav-btn:hover {
+    background: #e5f7fa;
+    transform: translateY(-2px);
+}
+
+.medicare-nav .nav-logout {
+    background: #dc4545;
+    color: white;
+}
+
+.medicare-nav .nav-logout:hover {
+    background: #b83232;
+}
+
+@media (max-width: 768px) {
+    .medicare-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .medicare-nav {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .medicare-nav .nav-btn {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+}

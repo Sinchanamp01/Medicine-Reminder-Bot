@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediCare Medicine History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="history-container">
+
+    <h1>💊 Medicine History</h1>
+
+    <p>View your saved medicine reminders.</p>
+
+    <a href="/" class="history-back">← Back to Dashboard</a>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash-message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% if medicines %}
+
+    <table class="history-table">
+
+        <thead>
+            <tr>
+                <th>Medicine Name</th>
+                <th>Reminder Time</th>
+                <th>Frequency</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for medicine in medicines %}
+
+            <tr>
+                <td>{{ medicine['medicine'] }}</td>
+                <td>{{ medicine['time'] }}</td>
+                <td>{{ medicine['frequency'] }}</td>
+
+                <td>
+                    <form method="POST"
+                          action="/delete/{{ medicine['id'] }}"
+                          onsubmit="return confirm('Delete this reminder?');">
+
+                        <button type="submit" class="delete-btn">
+                            Delete
+                        </button>
+
+                    </form>
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+        <p class="empty-history">
+            No medicine reminders found.
+            Add your first medicine from the dashboard!
+        </p>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

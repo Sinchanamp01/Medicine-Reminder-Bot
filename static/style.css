@@ -1,0 +1,483 @@
+
+/* GENERAL SETTINGS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f3f7fb;
+    color: #263445;
+    line-height: 1.6;
+}
+
+/* HEADER */
+.header {
+    background: linear-gradient(135deg, #176b87, #2396a8);
+    color: white;
+    padding: 25px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0 4px 15px #b8cbd5;
+}
+
+.header h1 {
+    margin-bottom: 8px;
+    font-size: 28px;
+}
+
+.status {
+    background: #ffffff30;
+    padding: 10px 18px;
+    border-radius: 25px;
+}
+
+/* MAIN CONTAINER */
+.container {
+    width: 86%;
+    max-width: 1100px;
+    margin: 35px auto;
+}
+
+/* WELCOME SECTION */
+.welcome {
+    background: linear-gradient(135deg, #dceef5, #eaf7fa);
+    padding: 32px;
+    border-radius: 16px;
+    margin-bottom: 28px;
+    border-left: 5px solid #176b87;
+}
+
+.welcome h2 {
+    color: #176b87;
+    margin-bottom: 10px;
+}
+
+/* STATISTICS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    text-align: center;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px #dce5eb;
+    transition: transform 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-card h3 {
+    color: #176b87;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+/* COMMON CARDS */
+.card {
+    background: white;
+    padding: 28px;
+    margin-bottom: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px #dce5eb;
+}
+
+.card h2 {
+    color: #176b87;
+    margin-bottom: 20px;
+}
+
+/* INPUT FIELDS */
+label {
+    display: block;
+    margin-top: 15px;
+    font-weight: 600;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin-top: 8px;
+    border: 1px solid #ccd6df;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #176b87;
+    box-shadow: 0 0 5px #176b8750;
+}
+
+/* BUTTONS */
+button {
+    background: #176b87;
+    color: white;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 15px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #10516a;
+    transform: translateY(-2px);
+}
+
+/* MEDICINE ITEMS */
+.medicine-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    border: 1px solid #e0e9ee;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    background: #fcfeff;
+}
+
+.medicine-item h3 {
+    color: #176b87;
+    margin-bottom: 8px;
+}
+
+.medicine-item p {
+    margin-top: 5px;
+}
+
+.delete-btn {
+    background: #d9534f;
+}
+
+.delete-btn:hover {
+    background: #b52b27;
+}
+
+.empty {
+    color: #777;
+    padding: 15px;
+}
+
+/* CHATBOT */
+.chat-messages {
+    background: #f4f8fa;
+    border-radius: 10px;
+    padding: 18px;
+    height: 270px;
+    overflow-y: auto;
+    margin-top: 15px;
+}
+
+.bot-message {
+    background: #dceef5;
+    padding: 13px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    max-width: 85%;
+}
+
+.user-message {
+    background: #176b87;
+    color: white;
+    padding: 13px;
+    border-radius: 12px;
+    margin: 12px 0 12px auto;
+    max-width: 85%;
+    width: fit-content;
+}
+
+.chat-input {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.chat-input input {
+    flex: 1;
+}
+
+.chat-input button {
+    margin-top: 8px;
+}
+
+/* FOOTER */
+footer {
+    background: #176b87;
+    color: white;
+    text-align: center;
+    padding: 22px;
+    line-height: 1.8;
+    margin-top: 35px;
+}
+
+/* HISTORY PAGE */
+.history-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px #dce5eb;
+}
+
+.history-container h1 {
+    color: #176b87;
+    margin-bottom: 10px;
+}
+
+.history-back {
+    display: inline-block;
+    margin: 20px 0;
+    color: #176b87;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.history-table th,
+.history-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.history-table th {
+    background: #176b87;
+    color: white;
+}
+
+.history-table tr:hover {
+    background: #f1f8fb;
+}
+
+.empty-history {
+    padding: 25px;
+    background: #edf6fa;
+    border-radius: 8px;
+    text-align: center;
+}
+
+/* DASHBOARD HISTORY LINK */
+.header .history-back {
+    color: white;
+    background: #10516a;
+    display: inline-block;
+    padding: 12px 20px;
+    margin: 0;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.header .history-back:hover {
+    background: #0b4358;
+}
+
+/* PROFILE PAGE */
+.profile-container {
+    max-width: 750px;
+    margin: 40px auto;
+    padding: 25px;
+}
+
+.profile-container h1 {
+    color: #176b87;
+    margin-bottom: 20px;
+}
+
+.profile-card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px #dce5eb;
+}
+
+.profile-card h2 {
+    color: #176b87;
+    margin-bottom: 15px;
+}
+
+.profile-back {
+    display: inline-block;
+    margin-top: 20px;
+    color: #176b87;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 650px) {
+    .container {
+        width: 94%;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .medicine-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .chat-input {
+        flex-wrap: wrap;
+    }
+
+    .history-container {
+        margin: 15px;
+        padding: 15px;
+        overflow-x: auto;
+    }
+
+    .history-table {
+        min-width: 550px;
+    }
+
+    .profile-container {
+        margin: 20px auto;
+        padding: 15px;
+    }
+
+    .header {
+        padding: 20px;
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | MediCare</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="profile-container">
+
+        <div class="profile-avatar">
+            {{ user['name'][0] | upper }}
+        </div>
+
+        <h1>My Profile</h1>
+        <p>Manage your MediCare account</p>
+
+        <div class="profile-details">
+
+            <label>Full Name</label>
+            <div>{{ user['name'] }}</div>
+
+            <label>Email Address</label>
+            <div>{{ user['email'] }}</div>
+
+        </div>
+
+        <a href="/" class="history-back">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>
+/* MODERN DASHBOARD HEADER */
+
+.medicare-header {
+    background: linear-gradient(135deg, #176b87, #2196a6);
+    padding: 25px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.medicare-brand h1 {
+    color: white;
+    font-size: 28px;
+    margin: 0 0 8px;
+}
+
+.medicare-brand p {
+    color: #e0f4f7;
+    margin: 0;
+    font-size: 16px;
+}
+
+.medicare-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.medicare-nav .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    color: #176b87;
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    transition: 0.25s ease;
+}
+
+.medicare-nav .nav-btn:hover {
+    background: #e5f7fa;
+    transform: translateY(-2px);
+}
+
+.medicare-nav .nav-logout {
+    background: #dc4545;
+    color: white;
+}
+
+.medicare-nav .nav-logout:hover {
+    background: #b83232;
+}
+
+@media (max-width: 768px) {
+    .medicare-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .medicare-nav {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .medicare-nav .nav-btn {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+}

@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediCare Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+          <link rel="stylesheet"
+      href="{{ url_for('static', filename='medicare-header.css') }}">
+      <link rel="stylesheet" href="/static/medicare-header.css">
+</head>
+
+<body>
+
+
+<header class="medicare-header">
+
+    <div class="medicare-brand">
+        <h1>💊 MediCare Assistant</h1>
+        <p>Welcome, {{ session['user_name'] }}!</p>
+    </div>
+
+    <nav class="medicare-nav">
+
+        <a href="{{ url_for('profile') }}" class="nav-btn">
+            👤 My Profile
+        </a>
+
+        <a href="{{ url_for('history') }}" class="nav-btn">
+            Medicine History
+        </a>
+
+        <a href="{{ url_for('logout') }}" class="nav-btn nav-logout">
+            Logout
+        </a>
+
+    </nav>
+
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <h2>Welcome to MediCare!</h2>
+        <p>Manage your medicine schedules in one place.</p>
+    </section>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3>{{ medicines|length }}</h3>
+            <p>Saved Medicines</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>24/7</h3>
+            <p>Schedule Management</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>AI</h3>
+            <p>Chatbot Assistant</p>
+        </div>
+    </div>
+
+    <section class="card">
+
+        <h2>➕ Add Medicine Reminder</h2>
+
+        <form action="/add" method="POST">
+
+
+            <label>Medicine Name</label>
+            <input type="text" name="medicine"
+                   placeholder="Enter medicine name" required>
+
+            <label>Reminder Time</label>
+            <input type="time" name="time" required>
+
+            <label>Prescribed Frequency</label>
+            <input type="text" name="frequency"
+                   placeholder="Enter prescribed frequency"
+                   required>
+
+            <button type="submit">Save Reminder</button>
+
+        </form>
+
+    </section>
+
+    <section class="card">
+
+        <h2>📋 My Medicine Reminders</h2>
+
+        {% if medicines %}
+
+            {% for item in medicines %}
+
+                <div class="medicine-item">
+
+                    <div>
+                        <h3>{{ item['medicine'] }}</h3>
+                        <p>Time: {{ item['time'] }}</p>
+                        <p>Frequency: {{ item['frequency'] }}</p>
+                    </div>
+
+                    <form action="/delete/{{ item['id'] }}"
+                          method="POST">
+
+                        <button class="delete-btn" type="submit">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty">
+                No medicine reminders added yet.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    <section class="card chatbot">
+
+        <h2>🤖 MediCare Chatbot</h2>
+
+        <p>Ask me how to use the reminder application.</p>
+
+        <div id="chatMessages" class="chat-messages">
+            <div class="bot-message">
+                Hello! Welcome to MediCare Assistant.
+                How can I help you?
+            </div>
+        </div>
+
+        <div class="chat-input">
+            <input type="text" id="chatInput"
+                   placeholder="Type your message...">
+
+            <button onclick="sendMessage()">Send</button>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>AI Medicine Reminder Chatbot | MediCare Assistant</p>
+    <p>Reminder support only. Follow your healthcare professional's instructions.</p>
+</footer>
+
+<script>
+
+async function sendMessage() {
+
+    const input = document.getElementById("chatInput");
+    const messages = document.getElementById("chatMessages");
+
+    const message = input.value.trim();
+
+    if (message === "") {
+        return;
+    }
+
+    const userMessage = document.createElement("div");
+    userMessage.className = "user-message";
+    userMessage.textContent = message;
+
+    messages.appendChild(userMessage);
+
+    input.value = "";
+
+    try {
+
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message
+            })
+        });
+
+        const data = await response.json();
+
+        const botMessage = document.createElement("div");
+        botMessage.className = "bot-message";
+        botMessage.textContent = data.response;
+
+        messages.appendChild(botMessage);
+
+    } catch (error) {
+
+        const errorMessage = document.createElement("div");
+        errorMessage.className = "bot-message";
+        errorMessage.textContent =
+            "Unable to connect to chatbot. Please try again.";
+
+        messages.appendChild(errorMessage);
+    }
+
+    messages.scrollTop = messages.scrollHeight;
+}
+
+document.getElementById("chatInput").addEventListener(
+    "keydown",
+    function(event) {
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+    }
+);
+
+</script>
+
+</body>
+</html>
