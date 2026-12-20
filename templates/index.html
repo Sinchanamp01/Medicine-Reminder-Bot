@@ -16,7 +16,15 @@
             </div>
         </div>
     </div>
-    <div class="hero-art" aria-hidden="true"></div>
+    <div class="notification-controls">
+    <button type="button"
+            id="enableNotifications"
+            class="button primary">
+        🔔 Enable Notifications
+    </button>
+</div>
+
+<div class="hero-art" aria-hidden="true"></div>
 </section>
 
 <div class="dashboard-grid">
@@ -115,4 +123,8 @@
         <p class="chat-note">For reminder support, not medical advice.</p>
     </section>
 </div>
+<link rel="stylesheet" href="{{ url_for('static', filename='notifications.css') }}">
+
+<script src="{{ url_for('static', filename='notifications.js') }}" defer></script>
+
 {% endblock %}
