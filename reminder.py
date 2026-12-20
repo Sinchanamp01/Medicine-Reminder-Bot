@@ -4,6 +4,7 @@ import threading
 import time
 import os
 
+from contextlib import closing
 from datetime import datetime
 from plyer import notification
 
@@ -16,10 +17,7 @@ DB_PATH = os.path.join(
 
 def check_reminders():
 
-    notified = set()
-
     print("MediCare reminder service started!", flush=True)
-    print("Database:", DB_PATH, flush=True)
 
     while True:
 
@@ -27,13 +25,26 @@ def check_reminders():
 
             now = datetime.now()
             current_time = now.strftime("%H:%M")
-            today = now.date()
+            today = now.date().isoformat()
 
-            print("\nChecking at:", current_time, flush=True)
-
-            with sqlite3.connect(DB_PATH) as connection:
+            with closing(sqlite3.connect(DB_PATH)) as connection:
 
                 connection.row_factory = sqlite3.Row
+
+                connection.execute("""
+                    CREATE TABLE IF NOT EXISTS notification_log (
+                        reminder_id INTEGER NOT NULL,
+                        reminder_date TEXT NOT NULL,
+                        reminder_time TEXT NOT NULL,
+                        PRIMARY KEY (
+                            reminder_id,
+                            reminder_date,
+                            reminder_time
+                        )
+                    )
+                """)
+
+                connection.commit()
 
                 records = connection.execute("""
                     SELECT id, time
@@ -41,27 +52,26 @@ def check_reminders():
                     WHERE user_id IS NOT NULL
                 """).fetchall()
 
-            print("Total reminders:", len(records), flush=True)
+                for record in records:
 
-            for record in records:
+                    saved_time = str(record["time"]).strip()
 
-                saved_time = str(record["time"]).strip()
+                    if saved_time != current_time:
+                        continue
 
-                reminder_key = (today, record["id"])
+                    existing = connection.execute("""
+                        SELECT 1 FROM notification_log
+                        WHERE reminder_id = ?
+                        AND reminder_date = ?
+                        AND reminder_time = ?
+                    """, (
+                        record["id"],
+                        today,
+                        saved_time
+                    )).fetchone()
 
-                print(
-                    "Reminder ID:", record["id"],
-                    "| Scheduled:", saved_time,
-                    "| Current:", current_time,
-                    flush=True
-                )
-
-                if (
-                    saved_time == current_time
-                    and reminder_key not in notified
-                ):
-
-                    print("TIME MATCH FOUND!", flush=True)
+                    if existing:
+                        continue
 
                     notification.notify(
                         title="MediCare Medicine Reminder",
@@ -72,14 +82,21 @@ def check_reminders():
                         timeout=10
                     )
 
-                    notified.add(reminder_key)
+                    connection.execute("""
+                        INSERT OR IGNORE INTO notification_log
+                        VALUES (?, ?, ?)
+                    """, (
+                        record["id"],
+                        today,
+                        saved_time
+                    ))
 
-                    print("Notification sent!", flush=True)
+                    connection.commit()
 
-            notified = {
-                item for item in notified
-                if item[0] == today
-            }
+                    print(
+                        "Notification sent and recorded!",
+                        flush=True
+                    )
 
         except Exception as error:
 

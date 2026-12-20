@@ -321,39 +321,56 @@ def change_password():
     return redirect(url_for("profile"))
 
 
+
 # ADD MEDICINE REMINDER
 @app.route("/add", methods=["POST"])
 @login_required
 def add_medicine():
 
+    from datetime import datetime
+
     medicine = request.form.get("medicine", "").strip()
-    reminder_time = request.form.get("time", "").strip()
     frequency = request.form.get("frequency", "").strip()
 
-    if not medicine or not reminder_time or not frequency:
-        flash("Please fill in all the fields.")
+    reminder_times = list(dict.fromkeys(
+        value.strip()
+        for value in request.form.getlist("time")
+        if value.strip()
+    ))
+
+    if not medicine or not reminder_times or not frequency:
+        flash("Please fill in all required fields.")
         return redirect(url_for("home"))
+
+    for reminder_time in reminder_times:
+
+        try:
+            if datetime.strptime(
+                reminder_time, "%H:%M"
+            ).strftime("%H:%M") != reminder_time:
+                raise ValueError
+
+        except ValueError:
+            flash("Invalid reminder time.")
+            return redirect(url_for("home"))
 
     connection = get_database()
 
-    connection.execute("""
+    connection.executemany("""
         INSERT INTO medicines
         (medicine, time, frequency, user_id)
         VALUES (?, ?, ?, ?)
-    """, (
-        medicine,
-        reminder_time,
-        frequency,
-        session["user_id"]
-    ))
+    """, [
+        (medicine, reminder_time, frequency, session["user_id"])
+        for reminder_time in reminder_times
+    ])
 
     connection.commit()
     connection.close()
 
-    flash("Medicine reminder added successfully!")
+    flash(f"{len(reminder_times)} reminder(s) added successfully!")
 
     return redirect(url_for("home"))
-
 
 
 
@@ -376,53 +393,175 @@ def delete_medicine(medicine_id):
     return redirect(url_for("home"))
 
 
+
 # CHATBOT
 @app.route("/chat", methods=["POST"])
 @login_required
 def chat():
 
+    from datetime import datetime
+
     data = request.get_json(silent=True) or {}
-    message = data.get("message", "").strip()
 
-    if not message:
-        return jsonify({
-            "response": "Please enter a message."
-        })
-        # DATABASE-BASED CHATBOT RESPONSE
+    if not isinstance(data, dict):
+        return jsonify({"response": "Please enter a message."})
 
-    question = message.lower().strip().rstrip("?!.")
+    message = data.get("message", "")
 
-    if question in [
-        "how many reminders have i saved",
-        "how many medicines have i saved",
-        "how many reminders do i have",
-        "count my reminders",
-        "how many saved reminders do i have"
-    ]:
+    if not isinstance(message, str) or not message.strip():
+        return jsonify({"response": "Please enter a message."})
 
-        if "user_id" not in session:
-            return jsonify({
-                "response": "Please log in first."
-            }), 401
+    question = " ".join(
+        message.lower().split()
+    ).rstrip("?!. ")
+
+    database_questions = {
+
+        "how many reminders have i saved": "count",
+        "how many reminders do i have": "count",
+        "count my reminders": "count",
+        "how many saved reminders do i have": "count",
+
+        "how many medicines have i saved": "count_medicines",
+
+        "what is my next reminder": "next",
+        "when is my next reminder": "next",
+        "next reminder": "next",
+
+        "show today's reminders": "today",
+        "show my reminders": "today",
+        "what reminders have i saved": "today",
+        "list my reminders": "today",
+
+        "show my medicines": "medicines",
+        "list my medicines": "medicines",
+        "what medicines have i saved": "medicines",
+
+        "do i have any upcoming reminders": "upcoming",
+        "show upcoming reminders": "upcoming"
+    }
+
+    intent = database_questions.get(question)
+
+    if intent:
 
         connection = get_database()
 
         try:
-            count = connection.execute(
-                "SELECT COUNT(*) FROM medicines WHERE user_id = ?",
-                (session["user_id"],)
-            ).fetchone()[0]
+
+            records = connection.execute("""
+                SELECT medicine, time
+                FROM medicines
+                WHERE user_id = ?
+                ORDER BY time
+            """, (session["user_id"],)).fetchall()
 
         finally:
+
             connection.close()
 
-        return jsonify({
-            "response": f"You currently have {count} saved reminder(s)."
+        medicine_names = sorted({
+            str(row[0]).strip()
+            for row in records
+            if row[0]
         })
 
-    response = chatbot_response(message)
+        reminders = []
 
-    return jsonify({"response": response})
+        for row in records:
+
+            try:
+
+                saved_time = datetime.strptime(
+                    str(row[1]).strip(), "%H:%M"
+                ).strftime("%H:%M")
+
+                reminders.append((row[0], saved_time))
+
+            except (ValueError, TypeError):
+
+                continue
+
+        reminders.sort(key=lambda item: item[1])
+
+        current_time = datetime.now().strftime("%H:%M")
+
+        upcoming = [
+            item for item in reminders
+            if item[1] >= current_time
+        ]
+
+        if intent == "count":
+
+            response = (
+                f"You currently have {len(records)} "
+                "saved reminder(s)."
+            )
+
+        elif intent == "count_medicines":
+
+            response = (
+                f"You have {len(medicine_names)} "
+                "different saved medicine name(s)."
+            )
+
+        elif intent == "medicines":
+
+            response = (
+                "Your saved medicines: "
+                + ", ".join(medicine_names)
+                if medicine_names
+                else "You have no saved medicines."
+            )
+
+        elif intent == "today":
+
+            response = (
+                "Your saved daily reminder times: "
+                + "; ".join(
+                    f"{name} at {scheduled_time}"
+                    for name, scheduled_time in reminders
+                )
+                if reminders
+                else "You have no valid saved reminder times."
+            )
+
+        elif intent == "next":
+
+            if upcoming:
+
+                name, scheduled_time = upcoming[0]
+
+                response = (
+                    f"Your next scheduled reminder is "
+                    f"{name} at {scheduled_time} today."
+                )
+
+            else:
+
+                response = (
+                    "You have no remaining scheduled "
+                    "reminder times today."
+                )
+
+        elif intent == "upcoming":
+
+            response = (
+                "Your upcoming reminder times today: "
+                + "; ".join(
+                    f"{name} at {scheduled_time}"
+                    for name, scheduled_time in upcoming
+                )
+                if upcoming
+                else "No upcoming reminder times today."
+            )
+
+        return jsonify({"response": response})
+
+    return jsonify({
+        "response": chatbot_response(message)
+    })
+
 
 
 
@@ -438,12 +577,19 @@ def logout():
 
 
 
-# START APPLICATION
-if __name__ == "__main__":
+def run_app():
+
+    connection = get_database()
+    connection.close()
 
     start_reminder_service()
 
     app.run(
+        host="127.0.0.1",
+        port=5003,
         debug=False,
         use_reloader=False
     )
+
+if __name__ == "__main__":
+    run_app()
