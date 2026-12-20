@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import brand, flashes %}
+{% block body %}
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+    <div class="header-inner">
+        <a href="{{ url_for('home') }}" class="brand-link" aria-label="MediCare dashboard">{{ brand() }}</a>
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}class="active" aria-current="page"{% endif %}>Dashboard</a>
+            <a href="{{ url_for('history') }}" {% if request.endpoint == 'history' %}class="active" aria-current="page"{% endif %}>Medicine history</a>
+            <a href="{{ url_for('profile') }}" {% if request.endpoint == 'profile' %}class="active" aria-current="page"{% endif %}>My profile</a>
+        </nav>
+        <div class="header-account">
+            <a href="{{ url_for('profile') }}" class="header-avatar" aria-label="My profile">{{ (session.get('user_name') or 'U')[:1]|upper }}</a>
+            <a href="{{ url_for('logout') }}" class="logout-link">Log out</a>
+        </div>
+    </div>
+</header>
+<main id="main-content" class="page-container">
+    {{ flashes() }}
+    {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+    <span>MediCare Assistant</span>
+    <span>Reminder support only. Follow your healthcare professional's instructions.</span>
+</footer>
+{% endblock %}

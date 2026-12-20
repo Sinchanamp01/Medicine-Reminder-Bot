@@ -1,0 +1,31 @@
+{% macro brand() %}
+<div class="brand">
+    <span class="brand-mark" aria-hidden="true"><span>+</span><i></i></span>
+    <span class="brand-word">MediCare<span>Assistant</span></span>
+</div>
+{% endmacro %}
+
+{% macro flashes() %}
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="flash-group" role="status" aria-live="polite">
+        {% for message in messages %}
+        {% set error = 'incorrect' in message|lower or 'invalid' in message|lower or 'already' in message|lower or 'must' in message|lower or 'not match' in message|lower or 'required' in message|lower or 'fill in' in message|lower %}
+        <div class="flash-message {{ 'flash-error' if error else '' }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endwith %}
+{% endmacro %}
+
+{% macro password_field(id, name, label, placeholder='', autocomplete='current-password', minlength=0) %}
+<div class="field">
+    <label for="{{ id }}">{{ label }}</label>
+    <div class="password-wrap">
+        <input id="{{ id }}" name="{{ name }}" type="password"
+            placeholder="{{ placeholder }}" autocomplete="{{ autocomplete }}"
+            {% if minlength %}minlength="{{ minlength }}"{% endif %} required>
+        <button class="password-toggle" type="button" data-password="{{ id }}" aria-label="Show {{ label|lower }}" aria-pressed="false">Show</button>
+    </div>
+</div>
+{% endmacro %}

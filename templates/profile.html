@@ -1,99 +1,50 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Profile | MediCare</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-          <link rel="stylesheet"
-          href="{{ url_for('static', filename='profile.css') }}">
-</head>
-
-<body>
-
-    <div class="profile-container">
-
-        <div class="profile-avatar">
-            {{ user['name'][0] | upper }}
-        </div>
-
-        <h1>My Profile</h1>
-        <p>Manage your MediCare account</p>
-
-       {% for message in get_flashed_messages() %}
-    <p class="profile-message">{{ message }}</p>
-{% endfor %}
-
-<form action="{{ url_for('edit_profile') }}"
-      method="POST" class="profile-details">
-
-    <label>Full Name</label>
-    <input type="text" name="name"
-           value="{{ user['name'] }}" required>
-
-    <label>Email Address</label>
-    <input type="email" name="email"
-           value="{{ user['email'] }}" required>
-
-    <button type="submit" class="save-profile-btn">
-        Save Changes
-    </button>
-
-</form>
-
-<h2>Change Password</h2>
-
-<form action="{{ url_for('change_password') }}"
-      method="POST"
-      class="profile-details">
-
-    <label for="current_password">
-        Current Password
-    </label>
-
-    <input type="password"
-           id="current_password"
-           name="current_password"
-           autocomplete="current-password"
-           required>
-
-    <label for="new_password">
-        New Password
-    </label>
-
-    <input type="password"
-           id="new_password"
-           name="new_password"
-           autocomplete="new-password"
-           minlength="8"
-           required>
-
-    <label for="confirm_password">
-        Confirm New Password
-    </label>
-
-    <input type="password"
-           id="confirm_password"
-           name="confirm_password"
-           autocomplete="new-password"
-           minlength="8"
-           required>
-
-    <button type="submit">
-        Change Password
-    </button>
-
-</form>
-
-
-        <a href="/" class="history-back">
-            ← Back to Dashboard
-        </a>
-
+{% extends 'app_shell.html' %}
+{% from '_macros.html' import password_field %}
+{% block title %}My profile | MediCare Assistant{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>My profile</h1>
+        <p>Manage your account details and password.</p>
     </div>
-
-</body>
-</html>
+    <a href="{{ url_for('home') }}" class="button secondary">Back to dashboard</a>
+</div>
+<section class="profile-intro">
+    <div class="profile-avatar">{{ (user['name'] or 'U')[:1]|upper }}</div>
+    <div class="profile-identity">
+        <h2>{{ user['name'] }}</h2>
+        <p>{{ user['email'] }}</p>
+    </div>
+</section>
+<div class="profile-grid">
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Personal information</h2>
+            <p>Update the name and email associated with your account.</p>
+        </div>
+        <form action="{{ url_for('edit_profile') }}" method="POST" class="stack-form">
+            <div class="field">
+                <label for="profile-name">Full name</label>
+                <input id="profile-name" type="text" name="name" value="{{ user['name'] }}" autocomplete="name" required>
+            </div>
+            <div class="field">
+                <label for="profile-email">Email address</label>
+                <input id="profile-email" type="email" name="email" value="{{ user['email'] }}" autocomplete="email" required>
+            </div>
+            <button type="submit" class="button primary">Save changes</button>
+        </form>
+    </section>
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Change password</h2>
+            <p>Choose a new password with at least eight characters.</p>
+        </div>
+        <form action="{{ url_for('change_password') }}" method="POST" class="stack-form">
+            {{ password_field('current_password', 'current_password', 'Current password', 'Enter current password') }}
+            {{ password_field('new_password', 'new_password', 'New password', 'Enter new password', 'new-password', 8) }}
+            {{ password_field('confirm_password', 'confirm_password', 'Confirm new password', 'Re-enter new password', 'new-password', 8) }}
+            <button type="submit" class="button primary">Change password</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

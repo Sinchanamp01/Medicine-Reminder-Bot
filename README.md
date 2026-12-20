@@ -89,3 +89,10 @@ not provide medical advice or prescribe medication.
 
 Completed academic prototype, with further reliability
 and deployment improvements possible.
+
+
+## Light Green AI interface
+
+The responsive login, registration, dashboard, history, account settings, and chat screens share the Light Green AI visual theme. All artwork and styles are served locally.
+
+To apply this UI to an existing local installation, copy the updated templates and static folders into that installation. Keep your local medicine.db, environment settings, and .git folder intact.

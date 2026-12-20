@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import brand, flashes %}
+{% block body_class %}auth-body{% endblock %}
+{% block body %}
+<main class="auth-layout">
+    <section class="auth-visual" aria-label="MediCare AI assistant">
+        <img src="{{ url_for('static', filename='images/medicare-ai.png') }}" alt="Friendly white and mint-green healthcare robot holding a reminder calendar">
+    </section>
+    <section class="auth-side">
+        <div class="auth-card">
+            {{ brand() }}
+            <div class="auth-heading">
+                {% block auth_heading %}{% endblock %}
+            </div>
+            {{ flashes() }}
+            {% block auth_form %}{% endblock %}
+        </div>
+    </section>
+</main>
+{% endblock %}

@@ -1,234 +1,118 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>MediCare Assistant</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-          <link rel="stylesheet"
-      href="{{ url_for('static', filename='medicare-header.css') }}">
-      <link rel="stylesheet" href="/static/medicare-header.css">
-</head>
-
-<body>
-
-
-<header class="medicare-header">
-
-    <div class="medicare-brand">
-        <h1>💊 MediCare Assistant</h1>
-        <p>Welcome, {{ session['user_name'] }}!</p>
-    </div>
-
-    <nav class="medicare-nav">
-
-        <a href="{{ url_for('profile') }}" class="nav-btn">
-            👤 My Profile
-        </a>
-
-        <a href="{{ url_for('history') }}" class="nav-btn">
-            Medicine History
-        </a>
-
-        <a href="{{ url_for('logout') }}" class="nav-btn nav-logout">
-            Logout
-        </a>
-
-    </nav>
-
-</header>
-
-<main class="container">
-
-    <section class="welcome">
-        <h2>Welcome to MediCare!</h2>
-        <p>Manage your medicine schedules in one place.</p>
-    </section>
-
-    <div class="stats">
-        <div class="stat-card">
-            <h3>{{ medicines|length }}</h3>
-            <p>Saved Medicines</p>
-        </div>
-
-        <div class="stat-card">
-            <h3>24/7</h3>
-            <p>Schedule Management</p>
-        </div>
-
-        <div class="stat-card">
-            <h3>AI</h3>
-            <p>Chatbot Assistant</p>
-        </div>
-    </div>
-
-    <section class="card">
-
-        <h2>➕ Add Medicine Reminder</h2>
-
-        <form action="/add" method="POST">
-
-
-            <label>Medicine Name</label>
-            <input type="text" name="medicine"
-                   placeholder="Enter medicine name" required>
-
-            <label>First Reminder Time</label>
-            <input type="time" name="time" required>
-
-            <label>Second Reminder Time (Optional)</label>
-            <input type="time" name="time">
-
-            <label>Third Reminder Time (Optional)</label>
-            <input type="time" name="time">
-
-            <label>Prescribed Frequency</label>
-            <input type="text" name="frequency"
-                   placeholder="Enter prescribed frequency"
-                   required>
-
-            <button type="submit">Save Reminder</button>
-
-        </form>
-
-    </section>
-
-    <section class="card">
-
-        <h2>📋 My Medicine Reminders</h2>
-
-        {% if medicines %}
-
-            {% for item in medicines %}
-
-                <div class="medicine-item">
-
-                    <div>
-                        <h3>{{ item['medicine'] }}</h3>
-                        <p>Time: {{ item['time'] }}</p>
-                        <p>Frequency: {{ item['frequency'] }}</p>
-                    </div>
-
-                    <form action="/delete/{{ item['id'] }}"
-                          method="POST">
-
-                        <button class="delete-btn" type="submit">
-                            Delete
-                        </button>
-
-                    </form>
-
-                </div>
-
-            {% endfor %}
-
-        {% else %}
-
-            <p class="empty">
-                No medicine reminders added yet.
-            </p>
-
-        {% endif %}
-
-    </section>
-
-    <section class="card chatbot">
-
-        <h2>🤖 MediCare Chatbot</h2>
-
-        <p>Ask me how to use the reminder application.</p>
-
-        <div id="chatMessages" class="chat-messages">
-            <div class="bot-message">
-                Hello! Welcome to MediCare Assistant.
-                How can I help you?
+{% extends 'app_shell.html' %}
+{% block title %}Dashboard | MediCare Assistant{% endblock %}
+{% block content %}
+<section class="dashboard-hero">
+    <div class="hero-content">
+        <h1>Welcome, {{ session.get('user_name', 'there') }}!</h1>
+        <p class="hero-description">Manage your medicine reminders and ask MediCare about your saved schedules.</p>
+        <div class="hero-stats" aria-label="Saved reminder summary">
+            <div class="hero-stat">
+                <strong>{{ medicines|length }}</strong>
+                <span>Saved reminder times</span>
+            </div>
+            <div class="hero-stat">
+                <strong>{{ medicines|map(attribute='medicine')|unique(case_sensitive=true)|list|length }}</strong>
+                <span>Medicine names</span>
             </div>
         </div>
+    </div>
+    <div class="hero-art" aria-hidden="true"></div>
+</section>
 
-        <div class="chat-input">
-            <input type="text" id="chatInput"
-                   placeholder="Type your message...">
-
-            <button onclick="sendMessage()">Send</button>
+<div class="dashboard-grid">
+    <section class="panel add-panel" aria-labelledby="add-heading">
+        <div class="panel-heading">
+            <h2 id="add-heading">Add a reminder</h2>
+            <p>Save times from your existing prescription.</p>
         </div>
-
+        <form action="{{ url_for('add_medicine') }}" method="POST" class="stack-form">
+            <div class="field">
+                <label for="medicine">Medicine name</label>
+                <input id="medicine" type="text" name="medicine" placeholder="Enter medicine name" required>
+            </div>
+            <div class="field">
+                <label for="time-1">First reminder time</label>
+                <input id="time-1" type="time" name="time" required>
+            </div>
+            <div class="time-grid">
+                <div class="field">
+                    <label for="time-2">Second time <span class="optional">(optional)</span></label>
+                    <input id="time-2" type="time" name="time">
+                </div>
+                <div class="field">
+                    <label for="time-3">Third time <span class="optional">(optional)</span></label>
+                    <input id="time-3" type="time" name="time">
+                </div>
+            </div>
+            <div class="field">
+                <label for="frequency">Prescribed frequency</label>
+                <input id="frequency" type="text" name="frequency" placeholder="Enter prescribed frequency" required>
+                <small>For reference; saved times are checked daily.</small>
+            </div>
+            <button type="submit" class="button primary full"><span aria-hidden="true">+</span> Save reminder</button>
+        </form>
     </section>
 
-</main>
+    <section class="panel reminders-panel" aria-labelledby="reminders-heading">
+        <div class="panel-heading heading-row">
+            <div>
+                <h2 id="reminders-heading">My reminders</h2>
+                <p>{{ medicines|length }} saved time{% if medicines|length != 1 %}s{% endif %}</p>
+            </div>
+            <a href="{{ url_for('history') }}" class="text-link">View all</a>
+        </div>
+        {% if medicines %}
+        <div class="reminders-list">
+            {% for item in medicines %}
+            <article class="reminder-item">
+                <div class="reminder-main">
+                    <div class="reminder-icon" aria-hidden="true">+</div>
+                    <div class="reminder-details">
+                        <h3><span class="reminder-name-label">Name:</span> {{ item['medicine'] }}</h3>
+                        <p>Frequency: {{ item['frequency'] }}</p>
+                    </div>
+                </div>
+                <div class="reminder-bottom">
+                    <time class="time-pill">{{ item['time'] }}</time>
+                    <form action="{{ url_for('delete_medicine', medicine_id=item['id']) }}" method="POST" data-confirm="Delete this saved reminder?">
+                        <button class="button delete-button" type="submit">Delete</button>
+                    </form>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-symbol" aria-hidden="true">+</div>
+            <h3>No reminders yet</h3>
+            <p>Your saved reminders will appear here.</p>
+            <a href="#medicine" class="text-link">Add your first reminder</a>
+        </div>
+        {% endif %}
+    </section>
 
-<footer>
-    <p>AI Medicine Reminder Chatbot | MediCare Assistant</p>
-    <p>Reminder support only. Follow your healthcare professional's instructions.</p>
-</footer>
-
-<script>
-
-async function sendMessage() {
-
-    const input = document.getElementById("chatInput");
-    const messages = document.getElementById("chatMessages");
-
-    const message = input.value.trim();
-
-    if (message === "") {
-        return;
-    }
-
-    const userMessage = document.createElement("div");
-    userMessage.className = "user-message";
-    userMessage.textContent = message;
-
-    messages.appendChild(userMessage);
-
-    input.value = "";
-
-    try {
-
-        const response = await fetch("/chat", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                message: message
-            })
-        });
-
-        const data = await response.json();
-
-        const botMessage = document.createElement("div");
-        botMessage.className = "bot-message";
-        botMessage.textContent = data.response;
-
-        messages.appendChild(botMessage);
-
-    } catch (error) {
-
-        const errorMessage = document.createElement("div");
-        errorMessage.className = "bot-message";
-        errorMessage.textContent =
-            "Unable to connect to chatbot. Please try again.";
-
-        messages.appendChild(errorMessage);
-    }
-
-    messages.scrollTop = messages.scrollHeight;
-}
-
-document.getElementById("chatInput").addEventListener(
-    "keydown",
-    function(event) {
-        if (event.key === "Enter") {
-            sendMessage();
-        }
-    }
-);
-
-</script>
-
-</body>
-</html>
+    <section class="panel chat-panel" aria-labelledby="chat-heading">
+        <div class="chat-heading">
+            <img class="chat-avatar" src="{{ url_for('static', filename='images/medicare-ai.png') }}" alt="">
+            <div>
+                <h2 id="chat-heading">MediCare AI</h2>
+                <p>Reminder assistant</p>
+            </div>
+        </div>
+        <div id="chatMessages" class="chat-messages" role="log" aria-live="polite" aria-label="Chat messages">
+            <div class="chat-bubble bot-message">Hello! Ask me about your saved reminders or how to use MediCare.</div>
+        </div>
+        <div class="chat-suggestions" aria-label="Suggested questions">
+            <button type="button" class="suggestion" data-question="What is my next reminder?">Next reminder</button>
+            <button type="button" class="suggestion" data-question="Show my reminders">My reminders</button>
+            <button type="button" class="suggestion" data-question="How many reminders do I have?">Count reminders</button>
+        </div>
+        <form id="chatForm" class="chat-form" data-endpoint="{{ url_for('chat') }}">
+            <label class="sr-only" for="chatInput">Message MediCare</label>
+            <input type="text" id="chatInput" placeholder="Ask about your reminders..." autocomplete="off" required>
+            <button id="chatSend" class="button primary" type="submit">Send</button>
+        </form>
+        <p class="chat-note">For reminder support, not medical advice.</p>
+    </section>
+</div>
+{% endblock %}
